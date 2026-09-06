@@ -196,7 +196,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const failed = results.filter((r) => !r.ok);
       if (!failed.length) {
-        setStatus('extension-test-status', '✓ Extension connection works — Notes, Reminders, and Calendar all authenticated.', 'ok');
+        await new Promise((resolve) => {
+          chrome.storage.sync.set({ serverUrl, apiKey }, () => {
+            chrome.storage.local.set({ appleQueueApiKey: apiKey }, resolve);
+          });
+        });
+        setStatus('extension-test-status', '✓ Extension connection works and has been saved.', 'ok');
       } else {
         setStatus(
           'extension-test-status',
