@@ -308,12 +308,13 @@
   </div>
 
   <div class="type-tabs">
-    <div class="type-tab active" data-type="note">🍎 Note</div>
+    <div class="type-tab active" data-type="journal">📔 Journal</div>
+    <div class="type-tab" data-type="note">🍎 Note</div>
     <div class="type-tab" data-type="reminder">✅ Reminder</div>
     <div class="type-tab" data-type="event">📅 Event</div>
   </div>
 
-  <div class="row">
+  <div class="row" id="secondary-row">
     <div>
       <label>Title</label>
       <input id="title" type="text" placeholder="Title" />
@@ -321,6 +322,17 @@
     <div>
       <label id="secondary-label">Folder</label>
       <input id="secondary" type="text" placeholder="Notes" />
+    </div>
+  </div>
+
+  <div id="journal-fields" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+    <div>
+      <label>Entry Date <span style="color:#475569">(defaults to today)</span></label>
+      <input id="journal-date" type="date" required />
+    </div>
+    <div>
+      <label>Current Location <span style="color:#475569">(filled from this device)</span></label>
+      <input id="journal-location" type="text" placeholder="Locating…" />
     </div>
   </div>
 
@@ -456,7 +468,7 @@
     <div class="file-chips" id="file-chips"></div>
     <div id="clipboard-hint" style="margin-top:4px;font-size:10px;color:#64748b">You can paste an image/file from your clipboard anywhere in Apple Queue.</div>
   </div>
-  
+
   <div class="status" id="status"></div>
   <button class="btn btn-amber" id="submit-btn">Add to Queue</button>
 
