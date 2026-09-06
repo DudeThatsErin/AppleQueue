@@ -96,6 +96,7 @@
   #editor a { color: #60a5fa; overflow-wrap: anywhere; }
   #editor blockquote { border-left: 3px solid #475569; margin: 0 0 0.4em; padding-left: 8px; color: #94a3b8; }
   .row { display: grid; grid-template-columns: 1fr 130px; gap: 8px; }
+  .row.single-column { grid-template-columns: 1fr; }
   .type-tabs { display: flex; gap: 4px; }
   .type-tab {
     flex: 1; min-width: 0; text-align: center; padding: 6px 2px; border-radius: 5px;
@@ -315,7 +316,7 @@
   </div>
 
   <div class="row" id="secondary-row">
-    <div>
+    <div id="secondary-field">
       <label>Title</label>
       <input id="title" type="text" placeholder="Title" />
     </div>

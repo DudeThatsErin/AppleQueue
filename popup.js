@@ -1107,7 +1107,8 @@ function setType(
   );
 
   document.getElementById('journal-fields').classList.toggle('hidden', type !== 'journal');
-  document.getElementById('secondary-row').classList.toggle('hidden', type === 'journal');
+  document.getElementById('secondary-row').classList.toggle('single-column', type === 'journal');
+  document.getElementById('secondary-field').classList.toggle('hidden', type === 'journal');
 
   const attachmentsSection = document.getElementById('attachments-section');
   const attachmentsLabel = document.getElementById('attachments-label');
