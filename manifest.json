@@ -1,15 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Apple Queue",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "Queue Journal, Notes, Reminders, and Calendar items to Apple via dashboard.erinskidds.com",
   "permissions": [
     "storage",
     "activeTab",
     "contextMenus",
     "scripting",
-    "sidePanel",
-    "geolocation"
+    "sidePanel"
   ],
   "host_permissions": [
     "https://dashboard.erinskidds.com/*"

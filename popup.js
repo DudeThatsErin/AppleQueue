@@ -152,36 +152,9 @@ function ensureReminderDueDateDefault() {
   if (timeInput) timeInput.value = '';
 }
 
-function ensureJournalDefaults(settings) {
+function ensureJournalDefaults() {
   const dateInput = document.getElementById('journal-date');
-  const locationInput = document.getElementById('journal-location');
   if (dateInput && !dateInput.value) dateInput.value = localTodayDate();
-  if (!locationInput || locationInput.dataset.locating === 'true' || locationInput.value || !navigator.geolocation) return;
-  locationInput.dataset.locating = 'true';
-  navigator.geolocation.getCurrentPosition(
-    async ({ coords }) => {
-      const fallback = `${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`;
-      try {
-        const base = String(settings?.serverUrl || '').replace(/\/+$/, '');
-        const response = await fetchWithTimeout(`${base}/api/places/reverse`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-api-key': settings?.apiKey || '' },
-          body: JSON.stringify({ latitude: coords.latitude, longitude: coords.longitude }),
-        }, 8_000);
-        const result = await response.json().catch(() => ({}));
-        locationInput.value = response.ok && typeof result.location === 'string' && result.location.trim()
-          ? result.location
-          : fallback;
-      } catch {
-        locationInput.value = fallback;
-      }
-      locationInput.placeholder = 'Location or address';
-      locationInput.dataset.locating = 'false';
-      scheduleDraftSave();
-    },
-    () => { locationInput.placeholder = 'Location or address'; locationInput.dataset.locating = 'false'; },
-    { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 }
-  );
 }
 
 // Each visible white icon is a real button. Calling showPicker() from that
@@ -1128,7 +1101,7 @@ function setType(
     dropZone.textContent = 'Drop, paste, or click to attach any file';
   }
 
-  if (type === 'journal') ensureJournalDefaults(settings);
+  if (type === 'journal') ensureJournalDefaults();
 
   renderChips();
 
@@ -1848,7 +1821,6 @@ document.addEventListener(
                 title,
                 body,
                 date: document.getElementById('journal-date').value || localTodayDate(),
-                location: document.getElementById('journal-location').value.trim(),
                 attachments,
               };
             } else if (currentType === 'note') {
@@ -1998,9 +1970,7 @@ document.addEventListener(
               'location'
             ).value = '';
             document.getElementById('journal-date').value = localTodayDate();
-            document.getElementById('journal-location').value = '';
-            document.getElementById('journal-location').dataset.locating = '';
-            if (currentType === 'journal') ensureJournalDefaults(settings);
+            if (currentType === 'journal') ensureJournalDefaults();
 
             document.getElementById('event-url').value = '';
             document.getElementById('invitees').value = '';
