@@ -430,8 +430,12 @@ async function getSettings() {
           'http://localhost:11434',
       },
       (syncSettings) => {
-        chrome.storage.local.get({ aiApiKey: '' }, (localSettings) => {
-          resolve({ ...syncSettings, aiApiKey: localSettings.aiApiKey || '' });
+        chrome.storage.local.get({ aiApiKey: '', appleQueueApiKey: '' }, (localSettings) => {
+          resolve({
+            ...syncSettings,
+            apiKey: String(syncSettings.apiKey || localSettings.appleQueueApiKey || '').trim(),
+            aiApiKey: localSettings.aiApiKey || '',
+          });
         });
       }
     );
