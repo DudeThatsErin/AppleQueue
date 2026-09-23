@@ -435,7 +435,10 @@ function setStatus(
 
 function isSupportedAttachment(file, type = currentType) {
   if (!file) return false;
-  if (type === 'reminder') return file.type.startsWith('image/');
+  // Apple Journal's share-sheet workflow supports image attachments. Keep this
+  // narrower than Notes (which accepts arbitrary files) so we only queue
+  // content the iOS Journal shortcut can reliably share.
+  if (type === 'journal' || type === 'reminder') return file.type.startsWith('image/');
   // Notes accept any browser-provided File. The backend stores the bytes and
   // returns a URL, so unsupported preview formats can still be opened/downloaded.
   if (type === 'note') return true;
@@ -1095,7 +1098,11 @@ function setType(
     attachmentsLabel.innerHTML = 'Images <span style="color:#475569">(reminders only accept images)</span>';
     fileInput.accept = 'image/*';
     dropZone.textContent = 'Drop, paste, or click to attach images';
-  } else if (type === 'note' || type === 'journal') {
+  } else if (type === 'journal') {
+    attachmentsLabel.innerHTML = 'Images <span style="color:#475569">(journals accept images)</span>';
+    fileInput.accept = 'image/*';
+    dropZone.textContent = 'Drop, paste, or click to attach images';
+  } else if (type === 'note') {
     attachmentsLabel.innerHTML = 'Attachments <span style="color:#475569">(any file)</span>';
     fileInput.removeAttribute('accept');
     dropZone.textContent = 'Drop, paste, or click to attach any file';
