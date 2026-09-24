@@ -87,6 +87,7 @@ const SECONDARY_LABEL = {
   note: 'Folder',
   reminder: 'List',
   event: 'Calendar',
+  freeform: 'Board',
 };
 
 const SECONDARY_DEFAULT_KEY = {
@@ -94,6 +95,7 @@ const SECONDARY_DEFAULT_KEY = {
   note: 'defaultFolder',
   reminder: 'defaultList',
   event: 'defaultCalendar',
+  freeform: '',
 };
 
 const BODY_LABEL = {
@@ -101,6 +103,7 @@ const BODY_LABEL = {
   note: 'Body',
   reminder: 'Notes',
   event: 'Notes',
+  freeform: 'Text (saved as a Markdown file)',
 };
 
 const HEADER_TITLE = {
@@ -108,6 +111,7 @@ const HEADER_TITLE = {
   note: '🍎 Apple Notes',
   reminder: '✅ Reminders',
   event: '📅 Calendar',
+  freeform: '🖼️ Freeform',
 };
 
 const ENDPOINT = {
@@ -115,6 +119,7 @@ const ENDPOINT = {
   note: '/api/apple-notes',
   reminder: '/api/reminders',
   event: '/api/calendar',
+  freeform: '/api/freeform',
 };
 
 // Firefox/Chrome extension popups render the native datetime-local calendar
@@ -441,7 +446,7 @@ function isSupportedAttachment(file, type = currentType) {
   if (type === 'journal' || type === 'reminder') return file.type.startsWith('image/');
   // Notes accept any browser-provided File. The backend stores the bytes and
   // returns a URL, so unsupported preview formats can still be opened/downloaded.
-  if (type === 'note') return true;
+  if (type === 'note' || type === 'freeform') return true;
   return false;
 }
 
@@ -561,6 +566,25 @@ async function uploadPendingAttachments(settings, apiKey) {
     });
   }
 
+  return attachments;
+}
+
+function freeformMarkdownFilename(title) {
+  let stem = String(title || '').normalize('NFC')
+    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_').replace(/[. ]+$/g, '').trim().slice(0, 120);
+  if (!stem) stem = 'Untitled';
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(stem)) stem = `_${stem}`;
+  return `${stem}.md`;
+}
+
+async function uploadFreeformAttachments(settings, apiKey, title, body) {
+  const markdown = new File([body], freeformMarkdownFilename(title), { type: 'text/markdown;charset=utf-8', lastModified: Date.now() });
+  const attachments = [];
+  for (const file of [markdown, ...filesForCurrentType()]) {
+    setStatus(`Uploading ${file.name}…`);
+    const data = await uploadFile(settings.serverUrl, apiKey, file, (percent) => setStatus(`Uploading ${file.name}… ${percent}%`));
+    attachments.push({ name: data.name, url: data.url, mimeType: data.mimeType });
+  }
   return attachments;
 }
 
@@ -1102,7 +1126,7 @@ function setType(
     attachmentsLabel.innerHTML = 'Images <span style="color:#475569">(journals accept images)</span>';
     fileInput.accept = 'image/*';
     dropZone.textContent = 'Drop, paste, or click to attach images';
-  } else if (type === 'note') {
+  } else if (type === 'note' || type === 'freeform') {
     attachmentsLabel.innerHTML = 'Attachments <span style="color:#475569">(any file)</span>';
     fileInput.removeAttribute('accept');
     dropZone.textContent = 'Drop, paste, or click to attach any file';
@@ -1760,6 +1784,12 @@ document.addEventListener(
             return;
           }
 
+          if (currentType === 'freeform' && !secondary) {
+            setStatus('Board name is required for Freeform.', true);
+            document.getElementById('secondary').focus();
+            return;
+          }
+
           if (!apiKey) {
             setStatus(
               'API key not configured.',
@@ -1841,6 +1871,9 @@ document.addEventListener(
 
                 attachments,
               };
+            } else if (currentType === 'freeform') {
+              const attachments = await uploadFreeformAttachments(settings, apiKey, title, body);
+              payload = { title, board: secondary, attachments };
             } else if (
               currentType ===
               'reminder'
