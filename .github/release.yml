@@ -1,0 +1,19 @@
+changelog:
+  categories:
+    - title: 🚀 New features
+      labels:
+        - feature
+        - enhancement
+    - title: 🐛 Fixes
+      labels:
+        - bug
+        - fix
+    - title: 🛠️ Maintenance
+      labels:
+        - maintenance
+        - dependencies
+  exclude:
+    labels:
+      - skip-changelog
+  change-template: "-  by @ in #"
+  change-title-escapes: "<*_&"
