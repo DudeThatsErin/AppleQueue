@@ -43,6 +43,73 @@ const PROVIDERS = {
   },
 };
 
+const STORAGE_KEY = "noteTemplates";
+
+const nameInput = document.getElementById("template-name");
+const bodyInput = document.getElementById("template-body");
+const saveBtn = document.getElementById("save-template-btn");
+const listEl = document.getElementById("template-list");
+
+async function getTemplates() {
+  const result = await chrome.storage.local.get({ [STORAGE_KEY]: [] });
+  return result[STORAGE_KEY];
+}
+
+async function saveTemplates(templates) {
+  await chrome.storage.local.set({ [STORAGE_KEY]: templates });
+}
+
+async function renderTemplateList() {
+  const templates = await getTemplates();
+  listEl.innerHTML = "";
+
+  if (templates.length === 0) {
+    const empty = document.createElement("li");
+    empty.textContent = "No templates saved yet.";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  for (const tpl of templates) {
+    const li = document.createElement("li");
+
+    const title = document.createElement("strong");
+    title.textContent = tpl.name;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "Delete";
+    removeBtn.addEventListener("click", async () => {
+      const updated = (await getTemplates()).filter((item) => item.id !== tpl.id);
+      await saveTemplates(updated);
+      renderTemplateList();
+    });
+
+    li.append(title, " ", removeBtn);
+    listEl.appendChild(li);
+  }
+}
+
+saveBtn.addEventListener("click", async () => {
+  const name = nameInput.value.trim();
+  const content = bodyInput.value;
+  if (!name || !content.trim()) return;
+
+  const templates = await getTemplates();
+  templates.push({
+    id: crypto.randomUUID(),
+    name,
+    content,
+  });
+
+  await saveTemplates(templates);
+  nameInput.value = "";
+  bodyInput.value = "";
+  renderTemplateList();
+});
+
+document.addEventListener("DOMContentLoaded", renderTemplateList);
+
 function normaliseBaseUrl(value) {
   return String(value || '').trim().replace(/\/+$/, '');
 }

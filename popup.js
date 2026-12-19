@@ -16,6 +16,61 @@ let currentType = 'journal';
 const ATTACHMENT_DB_NAME = 'apple-queue-drafts';
 const ATTACHMENT_DB_VERSION = 1;
 const ATTACHMENT_STORE = 'attachments';
+const TEMPLATE_STORAGE_KEY = "noteTemplates";
+
+function openExtensionSettings() {
+  if (chrome.runtime.openOptionsPage) {
+    chrome.runtime.openOptionsPage();
+  } else {
+    chrome.tabs.create({ url: chrome.runtime.getURL("settings.html") });
+  }
+}
+
+function insertMarkdownIntoBody(markdown) {
+  if (!editorApi) return;
+
+  editorApi.setMode('markdown');
+  const current = editorApi.getValue() || '';
+  const separator = current && !current.endsWith('\n') ? '\n\n' : '';
+  editorApi.setValue(`${current}${separator}${markdown}`);
+  scheduleDraftSave();
+}
+
+async function renderNoteTemplateBar() {
+  const bar = document.getElementById('note-template-bar');
+  if (!bar) return;
+
+  // Show templates only on the Note tab
+  const isNote = currentType === 'note';
+  bar.classList.toggle('hidden', !isNote);
+  if (!isNote) return;
+
+  const { [TEMPLATE_STORAGE_KEY]: templates = [] } =
+    await chrome.storage.local.get({ [TEMPLATE_STORAGE_KEY]: [] });
+
+  bar.innerHTML = '';
+
+  if (templates.length === 0) {
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'template-empty-link';
+    addBtn.textContent = '+ Add templates in Settings';
+    addBtn.addEventListener('click', openExtensionSettings);
+    bar.appendChild(addBtn);
+    return;
+  }
+
+  for (const tpl of templates) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'template-chip';
+    btn.textContent = tpl.name;
+    btn.addEventListener('click', () => {
+      insertMarkdownIntoBody(tpl.content);
+    });
+    bar.appendChild(btn);
+  }
+}
 
 function openAttachmentDb() {
   return new Promise((resolve, reject) => {
@@ -1140,6 +1195,7 @@ function setType(
     moveCapturedUrlOutOfBody(type);
   }
 
+  renderNoteTemplateBar();
   setStatus('');
 }
 

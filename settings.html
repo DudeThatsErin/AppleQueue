@@ -92,6 +92,27 @@
     <input id="defaultCalendar" type="text" placeholder="Calendar" />
     <p class="hint">Apple Calendar to save into. Must already exist on your device.</p>
   </div>
+
+  <section id="templates-section">
+  <h2>Note Templates (Markdown)</h2>
+
+  <div class="template-form">
+    <input
+      type="text"
+      id="template-name"
+      placeholder="Template name (e.g., Job Application)"
+    />
+    <textarea
+      id="template-body"
+      rows="6"
+      placeholder="## Role&#10;- Company:&#10;- Pay range:&#10;- Link:"
+    ></textarea>
+    <button type="button" id="save-template-btn">Save Template</button>
+  </div>
+
+  <ul id="template-list"></ul>
+</section>
+
   <div>
     <label>Google address autocomplete</label>
     <p class="hint">Uses your dashboard server at <code>/api/places/autocomplete</code>. Set <code>GOOGLE_PLACES_API_KEY</code> on the server; no Google key is stored in the extension.</p>
