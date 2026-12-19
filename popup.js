@@ -1189,7 +1189,7 @@ function setType(
 
   if (type === 'journal') ensureJournalDefaults();
 
-  renderChips();
+  renderChips(); 
 
   if (type === 'reminder' || type === 'event') {
     moveCapturedUrlOutOfBody(type);
