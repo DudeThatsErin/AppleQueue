@@ -37,6 +37,18 @@ function insertMarkdownIntoBody(markdown) {
 }
 
 async function renderNoteTemplateBar() {
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === 'sync' && 'aiEnabled' in changes) {
+    const section = document.getElementById('ai-section');
+    if (section) {
+      section.classList.toggle('hidden', !changes.aiEnabled.newValue);
+    }
+  }
+
+  if (areaName === 'local' && TEMPLATE_STORAGE_KEY in changes) {
+    renderNoteTemplateBar();
+  }
+});
   const bar = document.getElementById('note-template-bar');
   if (!bar) return;
 
@@ -60,7 +72,10 @@ async function renderNoteTemplateBar() {
     return;
   }
 
-  for (const tpl of templates) {
+ for (const tpl of templates) {
+    const wrap = document.createElement('div');
+    wrap.className = 'template-chip-wrap';
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'template-chip';
@@ -68,7 +83,13 @@ async function renderNoteTemplateBar() {
     btn.addEventListener('click', () => {
       insertMarkdownIntoBody(tpl.content);
     });
-    bar.appendChild(btn);
+
+    const preview = document.createElement('pre');
+    preview.className = 'template-chip-preview';
+    preview.textContent = tpl.content;
+
+    wrap.append(btn, preview);
+    bar.appendChild(wrap);
   }
 }
 
@@ -454,7 +475,7 @@ async function getSettings() {
           'Calendar',
 
         aiEnabled:
-          true,
+          false,
         aiProvider:
           'openai',
         aiModel:

@@ -276,18 +276,78 @@
   }
   .setup-gate-button:hover { background: #fbbf24; color: #0f172a; }
   body.setup-required #no-key { display: block; }
-  .template-bar {
+ .template-bar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 8px;
 }
 
+.template-chip-wrap {
+  display: inline-flex;
+}
+
 .template-chip,
 .template-empty-link {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-family: inherit;
   font-size: 12px;
-  padding: 4px 8px;
+  font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.template-chip:hover,
+.template-empty-link:hover {
+  background: #334155;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+.template-chip:focus-visible,
+.template-empty-link:focus-visible {
+  outline: none;
+  border-color: #60a5fa;
+}
+
+.template-empty-link {
+  border-style: dashed;
+  color: #94a3b8;
+}
+
+.template-chip-preview {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  max-height: 180px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  pointer-events: none;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+.template-chip-wrap:hover .template-chip-preview,
+.template-chip-wrap:has(:focus-visible) .template-chip-preview {
+  display: block;
 }
 </style>
 </head>
