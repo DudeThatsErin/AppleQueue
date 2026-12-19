@@ -43,12 +43,15 @@ const PROVIDERS = {
   },
 };
 
-const STORAGE_KEY = "noteTemplates";
+const STORAGE_KEY = 'noteTemplates';
 
-const nameInput = document.getElementById("template-name");
-const bodyInput = document.getElementById("template-body");
-const saveBtn = document.getElementById("save-template-btn");
-const listEl = document.getElementById("template-list");
+const nameInput = document.getElementById('template-name');
+const bodyInput = document.getElementById('template-body');
+const saveBtn = document.getElementById('save-template-btn');
+const cancelBtn = document.getElementById('cancel-template-btn');
+const listEl = document.getElementById('template-list');
+
+let editingTemplateId = null;
 
 async function getTemplates() {
   const result = await chrome.storage.local.get({ [STORAGE_KEY]: [] });
@@ -59,56 +62,106 @@ async function saveTemplates(templates) {
   await chrome.storage.local.set({ [STORAGE_KEY]: templates });
 }
 
+function resetTemplateForm() {
+  editingTemplateId = null;
+  nameInput.value = '';
+  bodyInput.value = '';
+  saveBtn.textContent = 'Save Template';
+  cancelBtn?.classList.add('hidden');
+}
+
 async function renderTemplateList() {
   const templates = await getTemplates();
-  listEl.innerHTML = "";
+  listEl.innerHTML = '';
 
   if (templates.length === 0) {
-    const empty = document.createElement("li");
-    empty.textContent = "No templates saved yet.";
+    const empty = document.createElement('li');
+    empty.className = 'template-empty';
+    empty.textContent = 'No templates saved yet.';
     listEl.appendChild(empty);
     return;
   }
 
   for (const tpl of templates) {
-    const li = document.createElement("li");
+    const li = document.createElement('li');
+    li.className = 'template-item';
 
-    const title = document.createElement("strong");
+    const title = document.createElement('span');
+    title.className = 'template-item-name';
     title.textContent = tpl.name;
+    title.tabIndex = 0;
 
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.textContent = "Delete";
-    removeBtn.addEventListener("click", async () => {
+    const preview = document.createElement('pre');
+    preview.className = 'template-preview';
+    preview.textContent = tpl.content;
+
+    const actions = document.createElement('div');
+    actions.className = 'template-item-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'tpl-btn';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => {
+      editingTemplateId = tpl.id;
+      nameInput.value = tpl.name;
+      bodyInput.value = tpl.content;
+      saveBtn.textContent = 'Update Template';
+      cancelBtn?.classList.remove('hidden');
+      nameInput.focus();
+    });
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'tpl-btn tpl-btn-danger';
+    removeBtn.textContent = 'Delete';
+    removeBtn.addEventListener('click', async () => {
       const updated = (await getTemplates()).filter((item) => item.id !== tpl.id);
       await saveTemplates(updated);
+      if (editingTemplateId === tpl.id) resetTemplateForm();
       renderTemplateList();
     });
 
-    li.append(title, " ", removeBtn);
+    actions.append(editBtn, removeBtn);
+    li.append(title, actions, preview);
     listEl.appendChild(li);
   }
 }
 
-saveBtn.addEventListener("click", async () => {
+cancelBtn?.addEventListener('click', resetTemplateForm);
+
+saveBtn.addEventListener('click', async () => {
   const name = nameInput.value.trim();
   const content = bodyInput.value;
-  if (!name || !content.trim()) return;
+  if (!name || !content.trim()) {
+    setStatus('template-status', 'Enter both a template name and Markdown body.', 'err');
+    return;
+  }
 
   const templates = await getTemplates();
-  templates.push({
-    id: crypto.randomUUID(),
-    name,
-    content,
-  });
+
+  if (editingTemplateId) {
+    const index = templates.findIndex((item) => item.id === editingTemplateId);
+    if (index !== -1) {
+      templates[index] = { ...templates[index], name, content };
+    }
+    setStatus('template-status', '✓ Template updated.', 'ok');
+  } else {
+    templates.push({
+      id: crypto.randomUUID(),
+      name,
+      content,
+    });
+    setStatus('template-status', '✓ Template saved.', 'ok');
+  }
 
   await saveTemplates(templates);
-  nameInput.value = "";
-  bodyInput.value = "";
+  resetTemplateForm();
   renderTemplateList();
+  setTimeout(() => setStatus('template-status', ''), 2000);
 });
 
-document.addEventListener("DOMContentLoaded", renderTemplateList);
+document.addEventListener('DOMContentLoaded', renderTemplateList);
 
 function normaliseBaseUrl(value) {
   return String(value || '').trim().replace(/\/+$/, '');

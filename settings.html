@@ -56,6 +56,143 @@
   .status-line.busy { color: #818cf8; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+  .templates-section {
+  margin-top: 16px;
+}
+
+.template-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#template-body {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+#template-body::placeholder {
+  color: #64748b;
+}
+
+#template-body:focus {
+  outline: none;
+  border-color: #60a5fa;
+}
+
+.template-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tpl-btn:hover {
+  background: #334155;
+}
+
+.tpl-btn-primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.tpl-btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.tpl-btn-danger:hover {
+  background: #7f1d1d;
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.template-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.template-empty {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.template-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+}
+
+.template-item-name {
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: help;
+}
+
+.template-item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.template-preview {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 50;
+  width: min(440px, 90vw);
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+.template-item:hover .template-preview,
+.template-item:focus-within .template-preview {
+  display: block;
+}
 </style>
 </head>
 <body>
@@ -93,7 +230,7 @@
     <p class="hint">Apple Calendar to save into. Must already exist on your device.</p>
   </div>
 
-  <section id="templates-section">
+<section id="templates-section" class="templates-section">
   <h2>Note Templates (Markdown)</h2>
 
   <div class="template-form">
@@ -107,10 +244,18 @@
       rows="6"
       placeholder="## Role&#10;- Company:&#10;- Pay range:&#10;- Link:"
     ></textarea>
-    <button type="button" id="save-template-btn">Save Template</button>
+    <div class="template-form-actions">
+      <button type="button" id="save-template-btn" class="tpl-btn tpl-btn-primary">
+        Save Template
+      </button>
+      <button type="button" id="cancel-template-btn" class="tpl-btn hidden">
+        Cancel
+      </button>
+      <span id="template-status" class="status-line"></span>
+    </div>
   </div>
 
-  <ul id="template-list"></ul>
+  <ul id="template-list" class="template-list"></ul>
 </section>
 
   <div>
