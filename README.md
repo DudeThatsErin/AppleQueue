@@ -38,10 +38,12 @@ The editor stores and sends Markdown regardless of which editing surface is visi
 - Word wrapping is enabled by default.
 - A **Wrap** button can toggle wrapping in Markdown source mode.
 - A **Markdown** button switches between source mode and the visual editor.
-- Visual formatting includes:
+- The formatting toolbar works in both Markdown source mode and the visual editor.
+- Formatting includes:
   - bold, italic, underline, and strikethrough;
   - H1, H2, and H3 headings;
   - paragraphs;
+  - horizontal dividers;
   - bulleted and numbered lists;
   - interactive checklists;
   - block quotes;

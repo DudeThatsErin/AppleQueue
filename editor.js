@@ -50,6 +50,11 @@ export function createMarkdownTools({ marked, TurndownService }) {
       replacement: (content) => `\n\n${content}\n\n`,
     });
 
+    turndown.addRule('horizontalRule', {
+      filter: 'hr',
+      replacement: () => '\n\n---\n\n',
+    });
+
     // A <pre> with no nested <code> — what execCommand('formatBlock', 'pre')
     // and some pasted HTML produce. Turndown's built-in fenced-code rule only
     // matches <pre><code>, so without this the block degrades to plain text
@@ -149,25 +154,26 @@ export function createMarkdownTools({ marked, TurndownService }) {
  */
 
 export const EDITOR_CSS = `
-.mdx { font-family: 'Google Sans', 'Google Sans Text', 'Google Sans Flex', Arial, sans-serif; border: 1px solid #334155; border-radius: 0.375rem; overflow: hidden; background: #0f172a; }
+.mdx { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; font-family: 'Google Sans', 'Google Sans Text', 'Google Sans Flex', Arial, sans-serif; border: 1px solid var(--border, #334155); border-radius: 0.375rem; overflow: hidden; background: var(--surface-deep, #0f172a); }
 
 .mdx-toolbar {
+  box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
   display: flex; flex-wrap: wrap; gap: 2px; align-items: center;
-  padding: 4px; background: #1e293b; border-bottom: 1px solid #334155;
+  padding: 4px; background: var(--surface, #1e293b); border-bottom: 1px solid var(--border, #334155);
 }
 .mdx-toolbar button {
   min-width: 26px; height: 26px; padding: 0 6px;
   background: none; border: none; border-radius: 4px;
-  color: #fff; font-size: 12px; line-height: 1; cursor: pointer;
+  color: var(--toolbar-text, #fff); font-size: 12px; line-height: 1; cursor: pointer;
 }
-.mdx-toolbar button:hover:not(:disabled) { background: #253347; color: #fff; }
-.mdx-toolbar button.active { background: #0891b2; color: #fff; }
+.mdx-toolbar button:hover:not(:disabled) { background: var(--surface-hover, #253347); color: var(--toolbar-text, #fff); }
+.mdx-toolbar button.active { background: var(--accent-strong, #0891b2); color: var(--active-control-text, #fff); }
 .mdx-toolbar button:disabled { opacity: 0.4; cursor: not-allowed; }
-.mdx-toolbar .mdx-sep { width: 1px; height: 16px; margin: 0 3px; background: #334155; }
+.mdx-toolbar .mdx-sep { width: 1px; height: 16px; margin: 0 3px; background: var(--border, #334155); }
 .mdx-mode { margin-left: auto; font-weight: 600; width: auto; }
 
 .mdx-surface, .mdx-source {
-  padding: 0.6rem 0.7rem; background: #0f172a; color: #e2e8f0;
+  padding: 0.6rem 0.7rem; background: var(--surface-deep, #0f172a); color: var(--text, #e2e8f0);
   font-size: 0.875rem; line-height: 1.6; outline: none;
   width: 100%; box-sizing: border-box;
 }
@@ -181,7 +187,7 @@ export const EDITOR_CSS = `
   white-space: pre; overflow-wrap: normal; overflow-x: auto;
 }
 .mdx-surface[data-empty="true"]::before {
-  content: attr(data-placeholder); color: #475569; pointer-events: none;
+  content: attr(data-placeholder); color: var(--faint, #475569); pointer-events: none;
 }
 .mdx-hidden { display: none !important; }
 
@@ -195,7 +201,7 @@ export const EDITOR_CSS = `
 .mdx-surface h1, .mdx-preview h1 { font-size: 1.25rem; margin: 0.3rem 0 0; font-weight: 700; }
 .mdx-surface h2, .mdx-preview h2 { font-size: 1.1rem;  margin: 0.3rem 0 0; font-weight: 700; }
 .mdx-surface h3, .mdx-preview h3 { font-size: 1rem;    margin: 0.3rem 0 0; font-weight: 600; }
-.mdx-surface strong, .mdx-preview strong { font-weight: 700; color: #e2e8f0; }
+.mdx-surface strong, .mdx-preview strong { font-weight: 700; color: var(--text, #e2e8f0); }
 .mdx-surface em, .mdx-preview em { font-style: italic; }
 .mdx-surface ul, .mdx-surface ol,
 .mdx-preview ul, .mdx-preview ol { margin: 0; padding-left: 1.6rem; }
@@ -207,23 +213,35 @@ export const EDITOR_CSS = `
 .mdx-surface ol, .mdx-preview ol { list-style: decimal; }
 .mdx-surface blockquote, .mdx-preview blockquote {
   margin: 0.2rem 0; padding-left: 0.6rem;
-  border-left: 3px solid #334155; color: #94a3b8;
+  border-left: 3px solid var(--border, #334155); color: var(--muted, #94a3b8);
 }
 .mdx-surface pre, .mdx-preview pre {
   margin: 0.2rem 0; padding: 0.5rem; border-radius: 0.25rem;
-  background: #1e293b; overflow-x: auto; white-space: pre-wrap;
+  background: var(--surface, #1e293b); overflow-x: auto; white-space: pre-wrap;
   font-family: 'Google Sans', 'Google Sans Text', 'Google Sans Flex', Arial, sans-serif; font-size: 0.8rem;
+}
+.mdx-preview pre {
+  overflow-x: hidden; overflow-wrap: anywhere; word-break: break-word;
+}
+.mdx-preview img, .mdx-preview video, .mdx-preview iframe {
+  max-width: 100%; height: auto;
+}
+.mdx-preview table {
+  width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse;
+}
+.mdx-preview th, .mdx-preview td {
+  overflow-wrap: anywhere; word-break: break-word;
 }
 /* Inline code and the <code> marked nests inside <pre>: the nested one must
  * not double up the block's background and padding. */
 .mdx-surface code, .mdx-preview code {
-  background: #1e293b; border-radius: 0.2rem; padding: 0.05rem 0.3rem;
+  background: var(--surface, #1e293b); border-radius: 0.2rem; padding: 0.05rem 0.3rem;
   font-family: 'Google Sans', 'Google Sans Text', 'Google Sans Flex', Arial, sans-serif; font-size: 0.85em;
 }
 .mdx-surface pre code, .mdx-preview pre code {
   background: none; padding: 0; font-size: inherit;
 }
-.mdx-surface a, .mdx-preview a { color: #5eead4; }
+.mdx-surface a, .mdx-preview a { color: var(--link, #5eead4); }
 
 /* Checklists.
  *
@@ -234,28 +252,36 @@ export const EDITOR_CSS = `
  * the padding would drag every plain bullet out to the far left.
  * Matched with :has() rather than a class so it applies to marked's output and
  * to items typed by hand, with no post-processing step. */
-.mdx-surface li:has(> input[type="checkbox"]) {
+.mdx-surface li:has(> input[type="checkbox"]),
+.mdx-preview li:has(> input[type="checkbox"]),
+.mdx-surface li.task-list-item,
+.mdx-preview li.task-list-item {
   list-style: none;
   display: flex; align-items: flex-start; gap: 0.45rem;
+  text-align: left;
 }
 /* Fully reset, not just positioned. Both hosts style bare \`input\` globally
  * for their text fields — the dashboard sets width:100% and a padding — and a
  * checkbox inheriting that stretches across the row with the box floating in
  * the middle of it. Every inherited property that can distort it is neutered
  * here rather than assumed absent. */
-.mdx-surface li > input[type="checkbox"] {
+.mdx-surface li > input[type="checkbox"],
+.mdx-preview li > input[type="checkbox"] {
   flex: 0 0 auto;
   appearance: auto; -webkit-appearance: checkbox;
   box-sizing: border-box;
-  width: 15px; min-width: 15px; max-width: 15px;
-  height: 15px; min-height: 15px;
-  padding: 0; margin: 0.24rem 0 0;
+  width: 15px !important; min-width: 15px; max-width: 15px;
+  height: 15px !important; min-height: 15px;
+  padding: 0 !important; margin: 0.24rem 0 0 !important;
   background: none; border: none; border-radius: 0; box-shadow: none;
-  accent-color: #06b6d4;
+  accent-color: var(--accent, #06b6d4);
   cursor: pointer;
 }
-.mdx-surface li > input[type="checkbox"]:focus {
-  outline: 2px solid #06b6d4; outline-offset: 1px; box-shadow: none;
+.mdx-preview { text-align: left; }
+.mdx-preview li > input[type="checkbox"] { pointer-events: none; }
+.mdx-surface li > input[type="checkbox"]:focus,
+.mdx-preview li > input[type="checkbox"]:focus {
+  outline: 2px solid var(--accent, #06b6d4); outline-offset: 1px; box-shadow: none;
 }
 `;
 
@@ -291,6 +317,7 @@ const TOOLBAR = [
   { block: 'h2', text: 'H2', title: 'Heading 2' },
   { block: 'h3', text: 'H3', title: 'Heading 3' },
   { block: 'p', text: '¶', title: 'Paragraph' },
+  { divider: true, text: '―', title: 'Divider' },
   { sep: true },
   { cmd: 'insertUnorderedList', text: '•≡', title: 'Bulleted list' },
   { cmd: 'insertOrderedList', text: '1≡', title: 'Numbered list' },
@@ -300,7 +327,7 @@ const TOOLBAR = [
   { block: 'pre', text: '</>', title: 'Code block' },
   { code: true, text: '`', title: 'Inline code' },
   { link: true, text: '🔗', title: 'Link' },
-  { cmd: 'removeFormat', text: '⌫', title: 'Clear formatting' },
+  { clearFormat: true, text: '⌫', title: 'Clear formatting' },
 ];
 
 // Zero-width space: a caret anchor inside otherwise-empty markup. Stripped
@@ -391,9 +418,279 @@ export function createEditor(container, options = {}) {
     emit();
   }
 
+  function replaceSourceRange(start, end, replacement, selectionStart, selectionEnd = selectionStart) {
+    const value = source.value;
+    source.value = `${value.slice(0, start)}${replacement}${value.slice(end)}`;
+    source.focus();
+    source.setSelectionRange(selectionStart, selectionEnd);
+    emit();
+  }
+
+  function sourceLineRange() {
+    const value = source.value;
+    const selectionStart = source.selectionStart;
+    const selectionEnd = source.selectionEnd;
+    const start = value.lastIndexOf('\n', selectionStart - 1) + 1;
+    const endProbe = selectionEnd > selectionStart && value[selectionEnd - 1] === '\n'
+      ? selectionEnd - 1
+      : selectionEnd;
+    const nextLineBreak = value.indexOf('\n', endProbe);
+    const end = nextLineBreak === -1 ? value.length : nextLineBreak;
+    return {
+      start,
+      end,
+      text: value.slice(start, end),
+      firstLine: value.slice(0, start).split('\n').length - 1,
+      lastLine: value.slice(0, end).split('\n').length - 1,
+    };
+  }
+
+  function applyMarkdownInline(prefix, suffix = prefix) {
+    const value = source.value;
+    const start = source.selectionStart;
+    const end = source.selectionEnd;
+    const selected = value.slice(start, end);
+    const singleCharacterDelimiter = prefix.length === 1 &&
+      (prefix === '*' || prefix === '_');
+    const selectionIsWrapped = selected.startsWith(prefix) &&
+      selected.endsWith(suffix) &&
+      !(singleCharacterDelimiter && selected[1] === prefix && selected[selected.length - 2] === suffix);
+
+    if (selected && selectionIsWrapped) {
+      const inner = selected.slice(prefix.length, selected.length - suffix.length);
+      replaceSourceRange(start, end, inner, start, start + inner.length);
+      return;
+    }
+
+    const surroundingPairIsExact = !singleCharacterDelimiter ||
+      (value[start - prefix.length - 1] !== prefix && value[end + suffix.length] !== suffix);
+    if (
+      surroundingPairIsExact &&
+      start >= prefix.length &&
+      value.slice(start - prefix.length, start) === prefix &&
+      value.slice(end, end + suffix.length) === suffix
+    ) {
+      replaceSourceRange(start - prefix.length, end + suffix.length, selected, start - prefix.length, end - prefix.length);
+      return;
+    }
+
+    replaceSourceRange(
+      start,
+      end,
+      `${prefix}${selected}${suffix}`,
+      start + prefix.length,
+      start + prefix.length + selected.length
+    );
+  }
+
+  function applyMarkdownLink(url) {
+    const value = source.value;
+    const start = source.selectionStart;
+    const end = source.selectionEnd;
+    const text = value.slice(start, end) || 'link text';
+    const replacement = `[${text}](${url})`;
+    replaceSourceRange(start, end, replacement, start + 1, start + 1 + text.length);
+  }
+
+  function markdownListPrefix(line) {
+    return line.replace(/^\s*(?:[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)/, '');
+  }
+
+  function applyMarkdownBlock(tag) {
+    if (tag === 'pre') {
+      toggleMarkdownCodeBlock();
+      return;
+    }
+
+    const lineRange = sourceLineRange();
+    const lines = lineRange.text.split('\n');
+    const headingPattern = /^\s{0,3}#{1,6}[ \t]*/;
+    let formattedLines;
+
+    if (tag === 'p') {
+      formattedLines = lines.map((line) => line.replace(headingPattern, ''));
+    } else if (/^h[1-3]$/.test(tag)) {
+      const marker = '#'.repeat(Number(tag[1]));
+      formattedLines = lines.map((line) => `${marker} ${line.replace(headingPattern, '')}`);
+    } else if (tag === 'blockquote') {
+      const quoted = lines.every((line) => /^\s*>\s?/.test(line));
+      formattedLines = lines.map((line) =>
+        quoted ? line.replace(/^\s*>\s?/, '') : `> ${line}`
+      );
+    } else if (tag === 'ul' || tag === 'ol' || tag === 'checklist') {
+      const patterns = {
+        ul: /^\s*[-*+]\s+(?!\[[ xX]\])/,
+        ol: /^\s*\d+[.)]\s+/,
+        checklist: /^\s*[-*+]\s+\[[ xX]\]\s+/,
+      };
+      const active = lines.every((line) => patterns[tag].test(line));
+      formattedLines = lines.map((line, index) => {
+        const plain = markdownListPrefix(line);
+        if (active) return plain;
+        if (tag === 'ol') return `${index + 1}. ${plain}`;
+        if (tag === 'checklist') return `- [ ] ${plain}`;
+        return `- ${plain}`;
+      });
+    } else {
+      return;
+    }
+
+    const replacement = formattedLines.join('\n');
+    replaceSourceRange(
+      lineRange.start,
+      lineRange.end,
+      replacement,
+      lineRange.start + replacement.length
+    );
+  }
+
+  function sourceLineOffset(value, lineIndex) {
+    let offset = 0;
+    for (let index = 0; index < lineIndex; index += 1) {
+      const lineBreak = value.indexOf('\n', offset);
+      if (lineBreak === -1) return value.length;
+      offset = lineBreak + 1;
+    }
+    return offset;
+  }
+
+  function toggleMarkdownCodeBlock() {
+    const value = source.value;
+    const lineRange = sourceLineRange();
+    const lines = value.split('\n');
+    const openingFence = lines[lineRange.firstLine]?.match(/^\s*(`{3,}|~{3,})/);
+    const closingFence = lines[lineRange.lastLine]?.match(/^\s*(`{3,}|~{3,})\s*$/);
+    if (
+      lineRange.lastLine > lineRange.firstLine &&
+      openingFence &&
+      closingFence &&
+      openingFence[1][0] === closingFence[1][0] &&
+      closingFence[1].length >= openingFence[1].length
+    ) {
+      const body = lines.slice(lineRange.firstLine + 1, lineRange.lastLine).join('\n');
+      replaceSourceRange(lineRange.start, lineRange.end, body, lineRange.start + body.length);
+      return;
+    }
+
+    let fenceStart = -1;
+    let fence = '';
+    let insideFence = false;
+
+    for (let index = 0; index <= lineRange.firstLine; index += 1) {
+      const match = lines[index].match(/^\s*(`{3,}|~{3,})/);
+      if (!match) continue;
+      if (!insideFence) {
+        insideFence = true;
+        fenceStart = index;
+        fence = match[1];
+      } else if (match[1][0] === fence[0] && match[1].length >= fence.length) {
+        insideFence = false;
+      }
+    }
+
+    if (insideFence) {
+      let fenceEnd = -1;
+      for (let index = Math.max(lineRange.lastLine + 1, lineRange.firstLine + 1); index < lines.length; index += 1) {
+        const match = lines[index].match(/^\s*(`{3,}|~{3,})\s*$/);
+        if (match && match[1][0] === fence[0] && match[1].length >= fence.length) {
+          fenceEnd = index;
+          break;
+        }
+      }
+      if (fenceEnd !== -1) {
+        const start = sourceLineOffset(value, fenceStart);
+        const end = sourceLineOffset(value, fenceEnd) + lines[fenceEnd].length;
+        const body = lines.slice(fenceStart + 1, fenceEnd).join('\n');
+        replaceSourceRange(start, end, body, start + body.length);
+        return;
+      }
+    }
+
+    const replacement = `\`\`\`\n${lineRange.text}\n\`\`\``;
+    replaceSourceRange(
+      lineRange.start,
+      lineRange.end,
+      replacement,
+      lineRange.start + replacement.length
+    );
+  }
+
+  function stripMarkdownFormatting(text) {
+    return text
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/<\/?[a-z][\w-]*\b[^>]*>/gi, '')
+      .replace(/(\*\*|__|~~|`{1,3})([^\n]*?)\1/g, '$2')
+      .replace(/(^|[^\\])([*_])([^*_]+)\2/g, '$1$3');
+  }
+
+  function clearMarkdownFormatting() {
+    const lineRange = sourceLineRange();
+    const replacement = lineRange.text
+      .split('\n')
+      .map((line) => stripMarkdownFormatting(
+        line
+          .replace(/^\s{0,3}#{1,6}\s+/, '')
+          .replace(/^\s*>\s?/, '')
+          .replace(/^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)/, '')
+      ))
+      .join('\n');
+    replaceSourceRange(
+      lineRange.start,
+      lineRange.end,
+      replacement,
+      lineRange.start + replacement.length
+    );
+  }
+
+  function applyMarkdownAction(item) {
+    if (item.divider) {
+      insertDivider();
+    } else if (item.cmd === 'bold') {
+      applyMarkdownInline('**');
+    } else if (item.cmd === 'italic') {
+      applyMarkdownInline('*');
+    } else if (item.cmd === 'underline') {
+      applyMarkdownInline('<u>', '</u>');
+    } else if (item.cmd === 'strikeThrough') {
+      applyMarkdownInline('~~');
+    } else if (item.cmd === 'insertUnorderedList') {
+      applyMarkdownBlock('ul');
+    } else if (item.cmd === 'insertOrderedList') {
+      applyMarkdownBlock('ol');
+    } else if (item.block) {
+      applyMarkdownBlock(item.block);
+    } else if (item.checklist) {
+      applyMarkdownBlock('checklist');
+    } else if (item.code) {
+      applyMarkdownInline('`');
+    } else if (item.clearFormat) {
+      clearMarkdownFormatting();
+    }
+  }
+
+  function insertDivider() {
+    if (currentMode !== 'markdown') {
+      exec('insertHorizontalRule');
+      return;
+    }
+
+    const lineRange = sourceLineRange();
+    const before = source.value.slice(0, lineRange.end);
+    const after = source.value.slice(lineRange.end);
+    const prefix = before && !before.endsWith('\n') ? '\n' : '';
+    const suffix = after && !after.startsWith('\n') ? '\n' : '';
+    const replacement = `${prefix}---${suffix}`;
+    replaceSourceRange(
+      lineRange.end,
+      lineRange.end,
+      replacement,
+      lineRange.end + prefix.length + 3
+    );
+  }
+
   /* — toolbar — */
 
-  const buttons = [];
   for (const item of TOOLBAR) {
     if (item.sep) {
       const sep = doc.createElement('span');
@@ -413,21 +710,26 @@ export function createEditor(container, options = {}) {
     // surface and collapse the selection before the command could run.
     btn.addEventListener('mousedown', (e) => {
       e.preventDefault();
-      if (item.cmd) exec(item.cmd);
+      if (item.link) {
+        const href = doc.defaultView.prompt('Link URL');
+        if (href) {
+          if (currentMode === 'markdown') applyMarkdownLink(href);
+          else exec('createLink', href);
+        }
+      } else if (currentMode === 'markdown') {
+        applyMarkdownAction(item);
+      } else if (item.divider) insertDivider();
+      else if (item.cmd) exec(item.cmd);
       else if (item.block) toggleBlock(item.block);
       else if (item.checklist) insertChecklistItem();
       else if (item.code) toggleInlineCode();
-      else if (item.link) {
-        const href = doc.defaultView.prompt('Link URL');
-        if (href) exec('createLink', href);
-      }
+      else if (item.clearFormat) clearFormatting();
     });
     toolbar.appendChild(btn);
-    buttons.push(btn);
   }
 
-  // The mode toggle is a real click handler and never disabled — it is the
-  // only control that still means something while the markdown source is up.
+  // The mode toggle uses click so it remains separate from the toolbar's
+  // mousedown handling for formatting actions.
   const modeBtn = doc.createElement('button');
   modeBtn.type = 'button';
   modeBtn.className = 'mdx-mode';
@@ -527,6 +829,74 @@ export function createEditor(container, options = {}) {
     return blocks[0];
   }
 
+  function unwrapInlineFormatting(rootNode) {
+    const formatted = rootNode.querySelectorAll(
+      'b, strong, i, em, u, s, strike, del, ins, sub, sup, small, big, font, span, code, a, mark'
+    );
+    Array.from(formatted).forEach((el) => {
+      const parent = el.parentNode;
+      if (!parent) return;
+      while (el.firstChild) parent.insertBefore(el.firstChild, el);
+      el.remove();
+    });
+  }
+
+  function clearFormatting() {
+    surface.focus();
+    const selection = doc.defaultView.getSelection();
+    if (!selection || !selection.rangeCount) {
+      exec('removeFormat');
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    if (!surface.contains(range.commonAncestorContainer)) return;
+
+    if (range.collapsed) {
+      const heading = closestWithin('h1, h2, h3, h4, h5, h6');
+      let block = heading || closestWithin('p, div, pre, blockquote');
+      if (heading || block?.nodeName === 'PRE' || block?.nodeName === 'BLOCKQUOTE') {
+        block = unwrapBlock(block);
+      }
+      if (block) unwrapInlineFormatting(block);
+      else doc.execCommand('removeFormat', false, null);
+      emit();
+      return;
+    }
+
+    const blockSelector = 'p, div, h1, h2, h3, h4, h5, h6, li, pre, blockquote';
+    const closestBlock = (node) => {
+      const element = node.nodeType === 3 ? node.parentNode : node;
+      const block = element && element.closest ? element.closest(blockSelector) : null;
+      return block && surface.contains(block) ? block : null;
+    };
+    const startBlock = closestBlock(range.startContainer);
+    const endBlock = closestBlock(range.endContainer);
+    const headings = Array.from(surface.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+      .filter((headingBlock) => range.intersectsNode(headingBlock));
+    headings.forEach(unwrapBlock);
+
+    if (!startBlock || startBlock !== endBlock) {
+      doc.execCommand('removeFormat', false, null);
+      emit();
+      return;
+    }
+
+    const fragment = range.extractContents();
+    unwrapInlineFormatting(fragment);
+    const insertedNodes = Array.from(fragment.childNodes);
+    range.insertNode(fragment);
+
+    if (insertedNodes.length) {
+      const nextRange = doc.createRange();
+      nextRange.setStartBefore(insertedNodes[0]);
+      nextRange.setEndAfter(insertedNodes[insertedNodes.length - 1]);
+      selection.removeAllRanges();
+      selection.addRange(nextRange);
+    }
+    emit();
+  }
+
   /**
    * Wrap the selection in inline code, or unwrap it if it already is.
    *
@@ -601,7 +971,12 @@ export function createEditor(container, options = {}) {
   /** Apply a block format, or peel it off when the caret is already inside it. */
   function toggleBlock(tag) {
     surface.focus();
-    const existing = tag === 'blockquote' || tag === 'pre' ? closestWithin(tag) : null;
+    const existingSelector = tag === 'p'
+      ? 'h1, h2, h3, h4, h5, h6'
+      : tag === 'blockquote' || tag === 'pre'
+        ? tag
+        : null;
+    const existing = existingSelector ? closestWithin(existingSelector) : null;
     if (!existing) {
       if (tag === 'pre') applyCodeBlock();
       else exec('formatBlock', tag);
@@ -767,8 +1142,6 @@ export function createEditor(container, options = {}) {
     source.classList.toggle('mdx-hidden', !isSource);
     modeBtn.classList.toggle('active', isSource);
     modeBtn.textContent = isSource ? 'Editor' : 'Markdown';
-    // Formatting buttons act on the WYSIWYG surface, which isn't on screen.
-    buttons.forEach((b) => { b.disabled = isSource; });
     wrapBtn.disabled = !isSource;
   }
 
