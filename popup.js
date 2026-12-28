@@ -81,6 +81,9 @@ async function renderNoteTemplateBar() {
     btn.className = 'template-chip';
     btn.textContent = tpl.name;
     btn.addEventListener('click', () => {
+      if (typeof tpl.folder === 'string') {
+        document.getElementById('secondary').value = tpl.folder;
+      }
       insertMarkdownIntoBody(tpl.content);
     });
 

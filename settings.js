@@ -46,6 +46,7 @@ const PROVIDERS = {
 const STORAGE_KEY = 'noteTemplates';
 
 const nameInput = document.getElementById('template-name');
+const folderInput = document.getElementById('template-folder');
 const bodyInput = document.getElementById('template-body');
 const saveBtn = document.getElementById('save-template-btn');
 const cancelBtn = document.getElementById('cancel-template-btn');
@@ -65,6 +66,7 @@ async function saveTemplates(templates) {
 function resetTemplateForm() {
   editingTemplateId = null;
   nameInput.value = '';
+  folderInput.value = '';
   bodyInput.value = '';
   saveBtn.textContent = 'Save Template';
   cancelBtn?.classList.add('hidden');
@@ -105,6 +107,7 @@ async function renderTemplateList() {
     editBtn.addEventListener('click', () => {
       editingTemplateId = tpl.id;
       nameInput.value = tpl.name;
+      folderInput.value = tpl.folder || '';
       bodyInput.value = tpl.content;
       saveBtn.textContent = 'Update Template';
       cancelBtn?.classList.remove('hidden');
@@ -132,6 +135,7 @@ cancelBtn?.addEventListener('click', resetTemplateForm);
 
 saveBtn.addEventListener('click', async () => {
   const name = nameInput.value.trim();
+  const folder = folderInput.value.trim();
   const content = bodyInput.value;
   if (!name || !content.trim()) {
     setStatus('template-status', 'Enter both a template name and Markdown body.', 'err');
@@ -143,13 +147,14 @@ saveBtn.addEventListener('click', async () => {
   if (editingTemplateId) {
     const index = templates.findIndex((item) => item.id === editingTemplateId);
     if (index !== -1) {
-      templates[index] = { ...templates[index], name, content };
+      templates[index] = { ...templates[index], name, folder, content };
     }
     setStatus('template-status', '✓ Template updated.', 'ok');
   } else {
     templates.push({
       id: crypto.randomUUID(),
       name,
+      folder,
       content,
     });
     setStatus('template-status', '✓ Template saved.', 'ok');
